@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sewa Baju Sesuai Kebutuhabn — Demo</title>
+  <style>
+    /* ===== THEME ===== */
+    :root{
+      --gold:#d2b46c;
+      --bg:#070606;
+      --card:#0f0f0f;
+      --muted:#bfb2a0;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family: 'Playfair Display', serif;background:var(--bg);color:var(--gold);-webkit-font-smoothing:antialiased}
+    a{color:var(--gold);text-decoration:none}
+    /* NAV */
+    .navbar{display:flex;justify-content:space-between;align-items:center;padding:18px 6%;background:linear-gradient(180deg,rgba(0,0,0,0.9),transparent);position:sticky;top:0;z-index:60}
+    .brand{display:flex;align-items:center;gap:14px}
+    .brand img{height:56px;filter:drop-shadow(0 6px 16px rgba(210,180,108,0.08))}
+    .nav-links{display:flex;gap:28px;align-items:center}
+    .nav-links a{font-size:1rem;color:var(--gold);opacity:.95}
+    .nav-right{display:flex;gap:12px;align-items:center}
+    .icon-btn{background:transparent;border:1px solid rgba(210,180,108,0.12);padding:8px;border-radius:10px;cursor:pointer;color:var(--gold)}
+    .notif-badge{background:#c43;color:#fff;padding:2px 6px;border-radius:999px;font-size:.75rem;margin-left:-10px;position:relative;top:-10px}
+    /* HERO */
+    .{display:flex;gap:50px;align-items:center;padding:6% 6% 8% 6%}
+    .hero-left{max-width:54%}
+    .hero h1{font-size:64px;margin:0;line-height:1;color:var(--gold);letter-spacing:2px}
+    .hero p{color:var(--muted);font-family:Inter, system-ui, Arial, sans-serif;font-size:1.05rem}
+    .cta{display:inline-block;margin-top:18px;padding:12px 28px;border-radius:10px;background:var(--gold);color:#000;font-weight:700}
+    .hero-right img{width:520px;border-radius:12px;display:block;object-fit:cover;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+    /* SECTIONS */
+    section{padding:48px 6%}
+    .container{max-width:1200px;margin:0 auto}
+    h2.section-title{font-size:36px;margin:0 0 18px 0;color:var(--gold)}
+    .muted{color:var(--muted)}
+    /* ABOUT */
+    .about{display:flex;gap:36px;align-items:center}
+    .about img{width:48%;border-radius:12px;object-fit:cover}
+    /* PRODUCTS / RENT */
+    .controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+    .controls select,.controls input{padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.05);background:transparent;color:var(--muted)}
+    .controls .btn-apply{background:transparent;border:1px solid var(--gold);padding:10px 14px;border-radius:8px;color:var(--gold);cursor:pointer}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:12px}
+    .card{background:var(--card);padding:12px;border-radius:12px;border:1px solid rgba(210,180,108,0.06)}
+    .card .thumb{height:260px;border-radius:10px;overflow:hidden;background:#111;display:flex;align-items:center;justify-content:center}
+    .card .thumb img{width:100%;height:100%;object-fit:cover}
+    .card h3{margin:10px 0 6px 0;font-size:1.1rem}
+    .card .meta{display:flex;justify-content:space-between;align-items:center}
+    .card .price{font-weight:700;color:var(--gold)}
+    .actions{display:flex;gap:8px;margin-top:10px}
+    .btn{padding:8px 12px;border-radius:8px;border:0;cursor:pointer}
+    .btn-primary{background:var(--gold);color:#000}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+    /* modal */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px;z-index:999}
+    .modal{background:#0b0b0b;padding:18px;border-radius:12px;width:100%;max-width:820px;max-height:90vh;overflow:auto;border:1px solid rgba(210,180,108,0.06)}
+    input,select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:var(--muted);margin-top:8px}
+    label{color:var(--muted);font-size:.9rem}
+    .row{display:flex;gap:12px}
+    @media (max-width:900px){.hero{flex-direction:column}.hero-right img{width:100%}.about{flex-direction:column}.row{flex-direction:column}}
+    /* footer */
+    footer{padding:38px 6%;text-align:center;color:var(--muted);border-top:1px solid rgba(255,255,255,0.03)}
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <header class="navbar">
+    <div class="brand">
+      <img src="img/logo.jpg" alt="logo">
+      <div>
+        <div style="font-weight:700;font-size:1.1rem">DressUp Rental</div>
+        <div style="font-size:.8rem;color:var(--muted)">Fashion Rental</div>
+      </div>
+    </div>
+
+    <nav class="nav-links">
+      <a href="#home">Home</a>
+      <a href="#about">About</a>
+      <a href="#rent">Rent</a>
+      <a href="#contact">Contact</a>
+    </nav>
+
+    <div class="nav-right">
+      <button id="btnNotif" class="icon-btn" title="Notifikasi">🔔 <span id="badge" class="notif-badge" style="display:none">0</span></button>
+      <button id="btnAccount" class="icon-btn" title="Akun">👤</button>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section id="home" class="hero">
+    <div class="hero-left">
+      <h1>SEWA BAJU<br> SESUAI KEBUTUHAN</h1>
+      <p class="muted">Sewa busana berkualitas untuk acara spesialmu. Koleksi curated, kualitas terjamin, proses mudah.</p>
+      <div style="margin-top:18px">
+        <a href="#rent" class="cta">SEWA SEKARANG</a>
+        <button id="btnOpenAccount" class="btn btn-ghost" style="margin-left:12px">Akun & Verifikasi</button>
+      </div>
+    </div>
+    <div class="hero-right"><img src="img/thumbnail.jpg" alt="hero"></div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="container about">
+      <div>
+        <h2 class="section-title">Tentang Kami</h2>
+        <p class="muted">
+    DressUp Rental hadir untuk memudahkan Anda mendapatkan busana berkualitas tinggi tanpa harus membeli. 
+    Kami mengkurasi tiap item, melakukan quality check, dan memberikan layanan kurir serta opsi fitting untuk menjamin penampilan sempurna Anda.
+</p>
+<p class="muted">
+    Layanan verifikasi kami memastikan keamanan proses peminjaman bagi penyewa dan penyedia. 
+    <br>
+    (Catatan Teknis: Untuk percobaan awal, verifikasi bersifat simulasi (localStorage) — untuk produksi butuh backend & Google OAuth serta penyimpanan aman untuk KTP/identitas).
+</p>
+<a href="#rent" class="btn">PELAJARI LEBIH LANJUT</a>
+      </div>
+      <img src="img/logo.jpg" alt="about image">
+    </div>
+  </section>
+
+  <!-- RENT / PRODUCTS -->
+  <section id="rent">
+    <div class="container">
+      <h2 class="section-title">Produk</h2>
+
+      <!-- SMART FILTER -->
+      <div class="controls">
+        <input id="q" placeholder="Cari nama, jenis, lokasi..." />
+        <select id="filterEvent"><option value="">— Acara —</option><option value="Pesta">Pesta</option><option value="Pernikahan">Pernikahan</option><option value="Adat">Adat</option><option value="Formal">Formal</option></select>
+        <select id="filterType"><option value="">— Jenis —</option><option value="Gaun">Gaun</option><option value="Kebaya">Kebaya</option><option value="Jas">Jas</option><option value="Casual">Casual</option></select>
+        <input id="filterLocation" placeholder="Lokasi (kota)" />
+        <input id="minPrice" type="number" placeholder="Min Rp" style="width:120px" />
+        <input id="maxPrice" type="number" placeholder="Max Rp" style="width:120px" />
+        <button id="btnApply" class="btn-apply btn-ghost">Terapkan</button>
+        <button id="btnClear" class="btn btn-ghost">Reset</button>
+      </div>
+
+      <div id="grid" class="grid"></div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="container">
+      <h2 class="section-title">Contact</h2>
+      <p class="muted">Hubungi kami untuk kerjasama & pemesanan: <br>Email: support@dressup.com • WA: 0812-0000-0000</p>
+    </div>
+  </section>
+
+  <footer>
+    © 2025 DressUp Rental — Luxury Fashion
+  </footer>
+
+  <!-- MODALS -->
+  <!-- Product modal / rent -->
+  <div id="modalRent" class="modal-backdrop"><div class="modal">
+    <h3 id="rentTitle">Sewa</h3>
+    <div class="row" style="margin-top:8px">
+      <div style="flex:1">
+        <label>Nama penyewa</label>
+        <input id="rName" />
+        <label>Tanggal Mulai</label>
+        <input id="rFrom" type="date" />
+        <label>Tanggal Kembali</label>
+        <input id="rTo" type="date" />
+      </div>
+      <div style="width:220px">
+        <label>Jumlah</label>
+        <input id="rQty" type="number" min="1" value="1" />
+        <div style="height:8px"></div>
+        <label>Subtotal (Rp)</label>
+        <div id="rSubtotal" style="font-weight:700;margin-top:6px;color:var(--gold)">-</div>
+      </div>
+    </div>
+    <div style="text-align:right;margin-top:12px">
+      <button id="btnCancelRent" class="btn btn-ghost">Batal</button>
+      <button id="btnPayMock" class="btn btn-ghost">Bayar Nanti</button>
+      <button id="btnConfirmPay" class="btn btn-primary">Konfirmasi & Bayar (Mock)</button>
+    </div>
+  </div></div>
+
+  <!-- Account / verification modal -->
+  <div id="modalAccount" class="modal-backdrop"><div class="modal">
+    <h3>Akun & Verifikasi</h3>
+    <label>Nama</label><input id="uName" />
+    <label>Email (Gmail untuk verifikasi mock)</label><input id="uEmail" type="email" />
+    <label>Upload KTP (gambar)</label><input id="uKtp" type="file" accept="image/*" />
+    <div style="margin-top:12px">
+      <div class="muted">Catatan: verifikasi ini mock. Untuk produksi butuh Google OAuth & penyimpanan KTP aman di server.</div>
+    </div>
+    <div style="text-align:right;margin-top:12px">
+      <button id="btnCloseAccount" class="btn btn-ghost">Tutup</button>
+      <button id="btnSaveAccount" class="btn btn-primary">Simpan & Minta Verifikasi</button>
+    </div>
+  </div></div>
+
+  <!-- Chat modal -->
+  <div id="modalChat" class="modal-backdrop"><div class="modal">
+    <h3 id="chatWith">Chat</h3>
+    <div id="chatWindow" style="height:320px;overflow:auto;border:1px solid rgba(255,255,255,0.03);padding:8px;border-radius:8px;background:#060606"></div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <input id="chatInput" placeholder="Ketik pesan..." style="flex:1" />
+      <button id="btnSendChat" class="btn btn-primary">Kirim</button>
+    </div>
+    <div style="text-align:right;margin-top:12px"><button id="btnCloseChat" class="btn btn-ghost">Tutup</button></div>
+  </div></div>
+
+  <!-- Review modal -->
+  <div id="modalReview" class="modal-backdrop"><div class="modal">
+    <h3>Rating & Ulasan</h3>
+    <label>Rating (1-5)</label><input id="rvRating" type="number" min="1" max="5" />
+    <label>Ulasan</label><textarea id="rvText" rows="4"></textarea>
+    <div style="text-align:right;margin-top:12px">
+      <button id="btnCloseReview" class="btn btn-ghost">Batal</button>
+      <button id="btnSaveReview" class="btn btn-primary">Simpan</button>
+    </div>
+  </div></div>
+
+<script>
+/* ========== Prototype data & storage keys ========== */
+const LS_PRODUCTS = 'sewabaju_products_v1';
+const LS_HISTORY = 'sewabaju_history_v1';
+const LS_USERS = 'sewabaju_users_v1';
+const LS_CHATS = 'sewabaju_chats_v1';
+const LS_REVIEWS = 'sewabaju_reviews_v1';
+const LS_NOTIFS = 'sewabaju_notifs_v1';
+
+/* sample products default (if localStorage empty) */
+const defaultProducts = [
+  {id:'p1',name:'Gaun Pesta Mawar',type:'Gaun',event:'Pesta',price:150000,stock:3,location:'Jakarta',img:'img/gaunmerah.jpg',desc:'Gaun pesta elegan warna emas.'},
+  {id:'p2',name:'Kebaya Modern',type:'Kebaya',event:'Adat',price:180000,stock:2,location:'Yogyakarta',img:'img/kebayamodern.jpg',desc:'Kebaya modern berkualitas.'},
+  {id:'p3',name:'Setelan Tuxedo',type:'Jas',event:'Formal',price:200000,stock:2,location:'Bandung',img:'img/setelantuxedo.jpg',desc:'Tuxedo hitam klasik.'},
+  {id:'p4',name:'Dress Casual',type:'Casual',event:'Pesta',price:90000,stock:4,location:'Jakarta',img:'img/dresscasual.jpg',desc:'Dress casual simpel dan elegan.'}
+];
+
+/* helpers to load/save */
+function load(key, fallback){ try{ const raw=localStorage.getItem(key); return raw?JSON.parse(raw):fallback }catch(e){return fallback} }
+function save(key, v){ localStorage.setItem(key, JSON.stringify(v)) }
+
+let products = load(LS_PRODUCTS, defaultProducts.slice());
+let history = load(LS_HISTORY, []);
+let users = load(LS_USERS, []);
+let chats = load(LS_CHATS, {});
+let reviews = load(LS_REVIEWS, {});
+let notifs = load(LS_NOTIFS, []);
+
+/* current session user (simple) */
+let currentUser = {id:'guest',name:'Tamu',email:'',verified:false};
+
+/* DOM refs */
+const grid = document.getElementById('grid');
+const q = document.getElementById('q');
+const filterEvent = document.getElementById('filterEvent');
+const filterType = document.getElementById('filterType');
+const filterLocation = document.getElementById('filterLocation');
+const minPrice = document.getElementById('minPrice');
+const maxPrice = document.getElementById('maxPrice');
+const badge = document.getElementById('badge');
+
+/* render init */
+function render(){
+  applyFilterPreview();
+  renderNotifs();
+}
+function renderNotifs(){
+  const unread = notifs.filter(n=>!n.read).length;
+  if(unread>0){ badge.style.display='inline-block'; badge.textContent=unread } else badge.style.display='none';
+}
+
+/* filter & render product list */
+function applyFilterPreview(){
+  const term = (q.value||'').toLowerCase();
+  const ev = filterEvent.value;
+  const ty = filterType.value;
+  const loc = (filterLocation.value||'').toLowerCase();
+  const minP = parseInt(minPrice.value||0,10);
+  const maxP = parseInt(maxPrice.value||0,10);
+
+  let filtered = products.filter(p=> (p.name+' '+p.type+' '+p.event+' '+p.location+' '+p.desc).toLowerCase().includes(term));
+  if(ev) filtered = filtered.filter(p=>p.event===ev);
+  if(ty) filtered = filtered.filter(p=>p.type===ty);
+  if(loc) filtered = filtered.filter(p=>p.location.toLowerCase().includes(loc));
+  if(minP>0) filtered = filtered.filter(p=>p.price>=minP);
+  if(maxP>0) filtered = filtered.filter(p=>p.price<=maxP);
+
+  renderGrid(filtered);
+}
+function renderGrid(arr){
+  grid.innerHTML='';
+  if(arr.length===0){ grid.innerHTML='<div class="muted">Tidak ada produk.</div>'; return; }
+  arr.forEach(p=>{
+    const div = document.createElement('div'); div.className='card';
+    div.innerHTML = `
+      <div class="thumb"><img src="${p.img}" alt="${p.name}"></div>
+      <h3>${escapeHtml(p.name)}</h3>
+      <div class="muted">${escapeHtml(p.type)} — ${escapeHtml(p.event)} — ${escapeHtml(p.location)}</div>
+      <div class="meta"><div class="price">Rp ${numberWithCommas(p.price)}</div><div class="muted">Stok: ${p.stock}</div></div>
+      <div class="actions">
+        <button class="btn btn-primary" data-action="rent" data-id="${p.id}">Sewa</button>
+        <button class="btn btn-ghost" data-action="chat" data-id="${p.id}">Chat</button>
+        <button class="btn btn-ghost" data-action="review" data-id="${p.id}">Ulasan</button>
+      </div>
+    `;
+    grid.appendChild(div);
+  });
+}
+
+/* events: delegate */
+document.addEventListener('click', e=>{
+  const id = e.target.dataset.id;
+  const act = e.target.dataset.action;
+  if(act==='rent') openRentModal(id);
+  if(act==='chat') openChatModal(id);
+  if(act==='review') openReviewModal(id);
+});
+
+/* open rent modal flow */
+let rentTarget = null;
+const modalRent = document.getElementById('modalRent');
+function openRentModal(pid){
+  rentTarget = products.find(x=>x.id===pid);
+  if(!rentTarget) return alert('Produk tidak ditemukan');
+  document.getElementById('rentTitle').textContent = `Sewa — ${rentTarget.name}`;
+  document.getElementById('rName').value = currentUser.name || '';
+  document.getElementById('rFrom').value=''; document.getElementById('rTo').value=''; document.getElementById('rQty').value=1;
+  document.getElementById('rSubtotal').textContent='-';
+  modalRent.style.display='flex';
+}
+document.getElementById('btnCancelRent').addEventListener('click', ()=> modalRent.style.display='none');
+document.getElementById('rFrom').addEventListener('input', updateSubtotal);
+document.getElementById('rTo').addEventListener('input', updateSubtotal);
+document.getElementById('rQty').addEventListener('input', updateSubtotal);
+
+function updateSubtotal(){
+  if(!rentTarget) return;
+  const from = document.getElementById('rFrom').value;
+  const to = document.getElementById('rTo').value;
+  const qty = parseInt(document.getElementById('rQty').value||0,10);
+  if(!from||!to||qty<=0) { document.getElementById('rSubtotal').textContent='-'; return; }
+  const days = dateDiffInDays(new Date(from), new Date(to));
+  if(days<=0) { document.getElementById('rSubtotal').textContent='Tanggal tidak valid'; return; }
+  document.getElementById('rSubtotal').textContent = 'Rp '+numberWithCommas(days * rentTarget.price * qty);
+}
+
+/* confirm pay (mock) */
+document.getElementById('btnConfirmPay').addEventListener('click', ()=>{
+  const renter = document.getElementById('rName').value.trim();
+  const from = document.getElementById('rFrom').value;
+  const to = document.getElementById('rTo').value;
+  const qty = parseInt(document.getElementById('rQty').value||0,10);
+  if(!renter||!from||!to||qty<=0) return alert('Lengkapi formulir sewa');
+  const days = dateDiffInDays(new Date(from), new Date(to));
+  if(days<=0) return alert('Tanggal kembali harus setelah tanggal mulai');
+  if(qty > rentTarget.stock) return alert('Stok tidak cukup');
+  // update stock
+  products = products.map(p=> p.id===rentTarget.id ? {...p, stock: p.stock-qty} : p);
+  save(LS_PRODUCTS, products);
+  const total = days * rentTarget.price * qty;
+  const tx = {id:'t'+Date.now(), productId:rentTarget.id, productName:rentTarget.name, renter, from, to, days, qty, total, paid:true, at:new Date().toISOString()};
+  history.push(tx); save(LS_HISTORY, history);
+  // create notif for return (when)
+  notifs.push({id:'n'+Date.now(), type:'return', text:`Pengembalian ${rentTarget.name} pada ${to}`, when:to, read:false});
+  save(LS_NOTIFS, notifs);
+  modalRent.style.display='none'; alert('Sewa berhasil dicatat — total Rp '+numberWithCommas(total));
+  render();
+});
+
+/* pay later (mock) */
+document.getElementById('btnPayMock').addEventListener('click', ()=>{
+  const renter = document.getElementById('rName').value.trim();
+  const from = document.getElementById('rFrom').value;
+  const to = document.getElementById('rTo').value;
+  const qty = parseInt(document.getElementById('rQty').value||0,10);
+  if(!renter||!from||!to||qty<=0) return alert('Lengkapi formulir sewa');
+  const days = dateDiffInDays(new Date(from), new Date(to));
+  if(days<=0) return alert('Tanggal kembali harus setelah tanggal mulai');
+  if(qty > rentTarget.stock) return alert('Stok tidak cukup');
+  products = products.map(p=> p.id===rentTarget.id ? {...p, stock: p.stock-qty} : p);
+  save(LS_PRODUCTS, products);
+  const total = days * rentTarget.price * qty;
+  const tx = {id:'t'+Date.now(), productId:rentTarget.id, productName:rentTarget.name, renter, from, to, days, qty, total, paid:false, at:new Date().toISOString()};
+  history.push(tx); save(LS_HISTORY, history);
+  notifs.push({id:'n'+Date.now(), type:'return', text:`Pengembalian ${rentTarget.name} pada ${to}`, when:to, read:false});
+  save(LS_NOTIFS, notifs);
+  modalRent.style.display='none'; alert('Sewa dicatat — Bayar nanti. Total Rp '+numberWithCommas(total));
+  render();
+});
+
+/* ACCOUNT / VERIFICATION */
+const modalAccount = document.getElementById('modalAccount');
+document.getElementById('btnOpenAccount').addEventListener('click', ()=> modalAccount.style.display='flex');
+document.getElementById('btnAccount').addEventListener('click', ()=> modalAccount.style.display='flex');
+document.getElementById('btnCloseAccount').addEventListener('click', ()=> modalAccount.style.display='none');
+
+document.getElementById('btnSaveAccount').addEventListener('click', ()=>{
+  const name = document.getElementById('uName').value.trim();
+  const email = document.getElementById('uEmail').value.trim();
+  const file = document.getElementById('uKtp').files[0];
+  if(!name||!email) return alert('Nama & email harus diisi');
+  // create user & save (mock)
+  const id = 'u'+Date.now();
+  const user = {id,name,email,verified:false};
+  users.push(user);
+  save(LS_USERS, users);
+  currentUser = user;
+  if(file){
+    const fr = new FileReader();
+    fr.onload = e=>{
+      user.ktp = e.target.result; save(LS_USERS, users);
+      alert('KTP diunggah (disimpan di localStorage — tidak aman untuk produksi). Permintaan verifikasi terkirim ke admin (mock).');
+    };
+    fr.readAsDataURL(file);
+  } else {
+    alert('Profil disimpan. Untuk verifikasi upload KTP.');
+  }
+  // create verification notif for admin (mock)
+  notifs.push({id:'n'+Date.now(), type:'verify_request', text:`Permintaan verifikasi dari ${user.name}`, when:new Date().toISOString(), read:false});
+  save(LS_NOTIFS, notifs);
+  modalAccount.style.display='none';
+  render();
+});
+
+/* CHAT */
+let chatTarget = null;
+const modalChat = document.getElementById('modalChat');
+function openChatModal(pid){
+  chatTarget = pid; // use product id as chat key
+  document.getElementById('chatWith').textContent = 'Chat — '+pid;
+  renderChat();
+  modalChat.style.display='flex';
+}
+document.getElementById('btnCloseChat').addEventListener('click', ()=> modalChat.style.display='none');
+document.getElementById('btnSendChat').addEventListener('click', ()=>{
+  const text = document.getElementById('chatInput').value.trim();
+  if(!text) return;
+  chats[chatTarget] = chats[chatTarget] || [];
+  chats[chatTarget].push({from:currentUser.name||'Tamu',text,at:new Date().toISOString()});
+  save(LS_CHATS, chats);
+  document.getElementById('chatInput').value='';
+  renderChat();
+});
+function renderChat(){
+  const win = document.getElementById('chatWindow'); win.innerHTML='';
+  const msgs = chats[chatTarget]||[];
+  msgs.forEach(m=>{
+    const d = document.createElement('div'); d.style.marginBottom='8px';
+    d.innerHTML = `<b style="color:var(--gold)">${escapeHtml(m.from)}</b> <span class="muted" style="font-size:.8rem;margin-left:6px">${new Date(m.at).toLocaleString()}</span><div style="margin-top:6px;color:var(--muted)">${escapeHtml(m.text)}</div>`;
+    win.appendChild(d);
+  });
+  win.scrollTop = win.scrollHeight;
+}
+
+/* REVIEWS */
+let reviewTarget = null;
+const modalReview = document.getElementById('modalReview');
+function openReviewModal(pid){
+  reviewTarget = pid; modalReview.style.display='flex';
+}
+document.getElementById('btnCloseReview').addEventListener('click', ()=> modalReview.style.display='none');
+document.getElementById('btnSaveReview').addEventListener('click', ()=>{
+  const r = parseInt(document.getElementById('rvRating').value||0,10);
+  const t = document.getElementById('rvText').value.trim();
+  if(r<1||r>5) return alert('Masukkan rating 1-5');
+  reviews[reviewTarget] = reviews[reviewTarget] || [];
+  reviews[reviewTarget].push({by:currentUser.name||'Tamu',rating:r,text:t,at:new Date().toISOString()});
+  save(LS_REVIEWS, reviews);
+  modalReview.style.display='none'; alert('Terima kasih atas ulasan!');
+});
+
+/* notifications display */
+document.getElementById('btnNotif').addEventListener('click', ()=>{
+  if(notifs.length===0) return alert('Tidak ada notifikasi');
+  let s = 'Notifikasi:\\n\\n';
+  notifs.slice().reverse().forEach(n=>{
+    s += `${n.read? '' : '(BARU) '}${n.text} — ${new Date(n.when).toLocaleString()}\\n`;
+    n.read = true;
+  });
+  save(LS_NOTIFS, notifs);
+  alert(s);
+  renderNotifs();
+});
+
+/* small utilities */
+function numberWithCommas(x){ return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.') }
+function dateDiffInDays(a,b){ const _MS_PER_DAY = 1000*60*60*24; const utc1 = Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()); const utc2 = Date.UTC(b.getFullYear(),b.getMonth(),b.getDate()); return Math.floor((utc2-utc1)/_MS_PER_DAY); }
+function escapeHtml(s){ return (s+'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c])) }
+
+/* search/filter event handlers */
+document.getElementById('btnApply').addEventListener('click', applyFilterPreview);
+document.getElementById('btnClear').addEventListener('click', ()=>{ q.value=''; filterEvent.value=''; filterType.value=''; filterLocation.value=''; minPrice.value=''; maxPrice.value=''; applyFilterPreview(); });
+q.addEventListener('input', ()=>applyFilterPreview());
+
+/* init rendering */
+render();
+
+/* expose some helpers to console for testing */
+window.__APP = {products,history,users,chats,reviews,notifs,save};
+
+</script>
+</body>
+</html>
